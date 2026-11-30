@@ -7,7 +7,7 @@ targetSdk = "37"
 minSdk = "26"
 
 # Build
-androidGradlePlugin = "9.5.2"
+androidGradlePlugin = "9.5.3"
 kotlin = "2.4.21"
 ksp = "2.3.14"
 detekt = "1.23.8"
