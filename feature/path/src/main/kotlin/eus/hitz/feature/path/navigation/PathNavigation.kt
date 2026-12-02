@@ -42,11 +42,14 @@ fun NavController.navigateToGuidebook(unitId: String) = navigate(GuidebookRoute(
 fun NavController.navigateToUnitIntro(unitId: String, levelId: String, lessonId: String?) =
     navigate(UnitIntroRoute(unitId, levelId, lessonId))
 
+// One callback per destination the path opens; grouping them would only hide the routes.
+@Suppress("LongParameterList")
 fun NavGraphBuilder.pathScreen(
     onStartLevel: (unitId: String, levelId: String, lessonId: String?) -> Unit,
     onOpenGuidebook: (unitId: String) -> Unit,
     onStartStory: (unitId: String, levelId: String) -> Unit,
-    onOpenProfile: () -> Unit,
+    onOpenScore: () -> Unit,
+    onOpenDailyGoal: () -> Unit,
     onOpenUnitIntro: (unitId: String, levelId: String, lessonId: String?) -> Unit,
     onOpenSections: () -> Unit,
     onJump: (sectionId: String) -> Unit,
@@ -57,7 +60,8 @@ fun NavGraphBuilder.pathScreen(
             onOpenUnitIntro = onOpenUnitIntro,
             onOpenGuidebook = onOpenGuidebook,
             onStartStory = onStartStory,
-            onOpenProfile = onOpenProfile,
+            onOpenScore = onOpenScore,
+            onOpenDailyGoal = onOpenDailyGoal,
             onOpenSections = onOpenSections,
             onJump = onJump,
         )

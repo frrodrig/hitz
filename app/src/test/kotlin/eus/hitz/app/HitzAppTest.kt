@@ -117,17 +117,27 @@ class HitzAppTest {
         composeRule.onNode(hasText("Aprender") and isSelectable()).assertIsSelected()
         composeRule.onRoot().captureRoboImage("src/test/screenshots/app_path_tablet.png")
         composeRule.onNodeWithText("Perfil").performClick()
-        waitForText("Ver tu evolución")
+        waitForText("Logros")
     }
 
     @Test
-    fun theDailyGoalOpensTheProfileAndItsScore() {
+    fun theScoreChipOpensTheScore() {
         skipOnboarding()
         waitForText("¡Hola!")
-        composeRule.onNodeWithContentDescription("Objetivo diario: 0 %").performClick()
-        waitForText("Ver tu evolución")
-        composeRule.onNodeWithText("Ver tu evolución").performClick()
+        composeRule.onNodeWithContentDescription("Puntuación", substring = true).performClick()
         waitForText("Cómo se calcula")
+        // Back on the path, not on another tab.
+        composeRule.onNodeWithContentDescription("Volver").performClick()
+        waitForText("¡Hola!")
+        composeRule.onNode(hasText("Aprender") and isSelectable()).assertIsSelected()
+    }
+
+    @Test
+    fun theDailyGoalChipOpensTheDailyGoal() {
+        skipOnboarding()
+        waitForText("¡Hola!")
+        composeRule.onNodeWithContentDescription("Hoy: 0 de 10 minutos").performClick()
+        waitForText("Minutos al día")
     }
 
     @Test

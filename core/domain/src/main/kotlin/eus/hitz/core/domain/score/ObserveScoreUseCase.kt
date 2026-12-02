@@ -65,6 +65,7 @@ class ObserveScoreUseCase @Inject constructor(
         val weekAgo = ScoreRules.value(pointsUntil(today - WEEK_DAYS), max)
         val level = groups.indices.firstOrNull { days[it].size < groups[it].steps.size }?.let { groups[it].level }
             ?: groups.lastOrNull()?.level ?: CefrLevel.A1
+        val changeDays = days.flatten().distinct().sorted()
         return Score(
             value = now,
             max = max,
@@ -72,9 +73,52 @@ class ObserveScoreUseCase @Inject constructor(
             progressToNext = ScoreRules.progressToNext(points, max),
             gainedThisWeek = now - weekAgo,
             history = history.filter { it.epochDay < today } + ScorePoint(today, now),
-            canDo = course.sections.flatMap { it.units }.mapNotNull { units[it] }
-                .filter { unit -> unit.steps().let { it.isNotEmpty() && it.all { step -> step in completions } } }
-                .map { CanDo(it.id, it.title, it.goals) },
+            milestones = milestones(course, units, completions, points) { end ->
+                changeDays.firstOrNull { pointsUntil(it) >= end - EPSILON }
+            },
         )
     }
+
+    private fun milestones(
+        course: Course,
+        units: Map<String, CourseUnit>,
+        completions: Map<String, Long>,
+        points: Float,
+        reachedOn: (end: Float) -> Long?,
+    ): List<Milestone> {
+        val ends = ScoreRules.sectionEnds(course, units)
+        return ends.mapIndexed { index, end ->
+            val start = ends.getOrNull(index - 1)?.points ?: 0f
+            val reached = points >= end.points - EPSILON
+            Milestone(
+                level = end.level,
+                points = (end.points + EPSILON).toInt(),
+                section = end.section?.let { section ->
+                    MilestoneSection(
+                        id = section.id,
+                        title = section.title,
+                        description = section.description,
+                        units = section.units.mapNotNull { units[it] }.map { unit ->
+                            val steps = unit.steps()
+                            MilestoneUnit(
+                                id = unit.id,
+                                title = unit.title,
+                                goals = unit.goals,
+                                isDone = steps.isNotEmpty() && steps.all { it in completions },
+                            )
+                        },
+                    )
+                },
+                progress = when {
+                    reached -> 1f
+                    end.points <= start -> 0f
+                    else -> ((points - start) / (end.points - start)).coerceIn(0f, 1f)
+                },
+                reachedOn = if (reached) reachedOn(end.points) else null,
+            )
+        }
+    }
 }
+
+/** Float sums can fall a hair short of a section's end. */
+private const val EPSILON = 0.001f

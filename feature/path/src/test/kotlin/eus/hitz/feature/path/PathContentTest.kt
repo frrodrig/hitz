@@ -36,7 +36,8 @@ class PathContentTest {
     private var started: Triple<String, String, String?>? = null
     private var guidebook: String? = null
     private var storyTapped = false
-    private var profileOpened = false
+    private var scoreOpened = false
+    private var dailyGoalOpened = false
     private var intro: Triple<String, String, String?>? = null
     private var sectionsOpened = false
     private var selectedSection: String? = null
@@ -44,7 +45,7 @@ class PathContentTest {
 
     private fun show(
         darkTheme: Boolean = false,
-        dailyGoal: Float = 0.6f,
+        goalMinutesDone: Int = 6,
         seenUnitIntros: Set<String> = setOf("u01-1"),
         path: LearningPath = PathTestData.path,
     ) {
@@ -52,8 +53,15 @@ class PathContentTest {
             HitzTheme(darkTheme = darkTheme) {
                 Surface {
                     PathContent(
-                        state = PathUiState.Ready(path, dailyGoal, seenUnitIntros, score = 7),
-                        onOpenProfile = { profileOpened = true },
+                        state = PathUiState.Ready(
+                            path = path,
+                            goalMinutesDone = goalMinutesDone,
+                            goalMinutes = 10,
+                            seenUnitIntros = seenUnitIntros,
+                            score = 7,
+                        ),
+                        onOpenScore = { scoreOpened = true },
+                        onOpenDailyGoal = { dailyGoalOpened = true },
                         onStartLevel = { u, l, s -> started = Triple(u, l, s) },
                         onOpenGuidebook = { guidebook = it },
                         onStartStory = { _, _ -> storyTapped = true },
@@ -84,17 +92,19 @@ class PathContentTest {
     }
 
     @Test
-    fun theDailyGoalShowsTodayAndOpensTheProfile() {
-        show(dailyGoal = 0.6f)
-        composeRule.onNodeWithContentDescription("Objetivo diario: 60 %").performClick()
-        assertThat(profileOpened).isTrue()
+    fun theDailyGoalShowsTodayAndOpensItsDetails() {
+        show(goalMinutesDone = 6)
+        composeRule.onNodeWithContentDescription("Hoy: 6 de 10 minutos").performClick()
+        assertThat(dailyGoalOpened).isTrue()
+        assertThat(scoreOpened).isFalse()
     }
 
     @Test
-    fun theScoreOpensTheProfile() {
+    fun theScoreOpensItsDetails() {
         show()
         composeRule.onNodeWithContentDescription("Puntuación: 7 de 29").performClick()
-        assertThat(profileOpened).isTrue()
+        assertThat(scoreOpened).isTrue()
+        assertThat(dailyGoalOpened).isFalse()
     }
 
     @Test

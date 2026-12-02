@@ -56,4 +56,25 @@ object HitzIcons {
 
     /** The cumulative review of earlier units. */
     @DrawableRes val Recall = R.drawable.core_designsystem_ic_recall
+
+    /** Opens details, at the end of a row or a card. */
+    @DrawableRes val ChevronRight = R.drawable.core_designsystem_ic_chevron_right
+
+    /** Points gained lately. */
+    @DrawableRes val TrendingUp = R.drawable.core_designsystem_ic_trending_up
+
+    /** Reminders. */
+    @DrawableRes val Notifications = R.drawable.core_designsystem_ic_notifications
+
+    /** Days with the daily goal met. */
+    @DrawableRes val CalendarCheck = R.drawable.core_designsystem_ic_event_available
+
+    /** Minutes of study. */
+    @DrawableRes val Clock = R.drawable.core_designsystem_ic_schedule
+
+    /** Stories read. */
+    @DrawableRes val Stories = R.drawable.core_designsystem_ic_auto_stories
+
+    /** Sessions without mistakes. */
+    @DrawableRes val Verified = R.drawable.core_designsystem_ic_verified
 }
