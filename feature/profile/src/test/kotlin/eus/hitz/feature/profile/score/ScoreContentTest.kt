@@ -41,7 +41,7 @@ class ScoreContentTest {
     @Test
     fun showsTheScoreAndTheNextMilestone() {
         show(ScorePreviewData.score)
-        composeRule.onNodeWithContentDescription("Puntuación: 12 de 44").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Puntuación: 12 de 44, nivel A1").assertIsDisplayed()
         composeRule.onNodeWithText("Te faltan 2 puntos. Ya has terminado 4 de sus 6 unidades.").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Volver").performClick()
         assertThat(closed).isTrue()
