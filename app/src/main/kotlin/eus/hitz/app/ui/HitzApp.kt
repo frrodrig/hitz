@@ -3,6 +3,8 @@
 package eus.hitz.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -70,8 +72,11 @@ import eus.hitz.feature.practice.navigation.UnitReviewRoute
 import eus.hitz.feature.practice.navigation.navigateToUnitReview
 import eus.hitz.feature.practice.navigation.practiceScreen
 import eus.hitz.feature.practice.navigation.unitReviewScreen
+import eus.hitz.feature.profile.navigation.DailyGoalRoute
 import eus.hitz.feature.profile.navigation.ScoreRoute
 import eus.hitz.feature.profile.navigation.SettingsRoute
+import eus.hitz.feature.profile.navigation.dailyGoalScreen
+import eus.hitz.feature.profile.navigation.navigateToDailyGoal
 import eus.hitz.feature.profile.navigation.navigateToScore
 import eus.hitz.feature.profile.navigation.navigateToSettings
 import eus.hitz.feature.profile.navigation.profileScreen
@@ -90,6 +95,7 @@ private val fullScreenRoutes = listOf(
     UnitReviewRoute::class,
     OnboardingRoute::class,
     ScoreRoute::class,
+    DailyGoalRoute::class,
     SettingsRoute::class,
 )
 
@@ -106,6 +112,7 @@ private val detailRoutes = listOf(
     UnitIntroRoute::class,
     UnitReviewRoute::class,
     ScoreRoute::class,
+    DailyGoalRoute::class,
     SettingsRoute::class,
 )
 
@@ -118,6 +125,20 @@ private val NavDestination.kind: DestinationKind
         detailRoutes.any { hasRoute(it) } -> DestinationKind.Detail
         else -> DestinationKind.TopLevel
     }
+
+/** What comes back when [leaving] is closed, with the back button or the back gesture. */
+private fun popEnter(leaving: NavDestination): EnterTransition = when (leaving.kind) {
+    DestinationKind.Session -> HitzTransitions.underSessionEnter
+    DestinationKind.Detail -> HitzTransitions.backwardEnter
+    DestinationKind.TopLevel -> HitzTransitions.topLevelEnter
+}
+
+/** How [leaving] goes away when it is closed, with the back button or the back gesture. */
+private fun popExit(leaving: NavDestination): ExitTransition = when (leaving.kind) {
+    DestinationKind.Session -> HitzTransitions.sessionExit
+    DestinationKind.Detail -> HitzTransitions.backwardExit
+    DestinationKind.TopLevel -> HitzTransitions.topLevelExit
+}
 
 /** The course starts at its first section; placement tests go through the sections from there. */
 private const val FIRST_SECTION = "s1"
@@ -174,7 +195,8 @@ private fun NavGraphBuilder.pathGraph(navController: NavHostController) {
         },
         onOpenGuidebook = { unitId -> navController.navigateToGuidebook(unitId) },
         onStartStory = { unitId, levelId -> navController.navigateToStory(unitId, levelId) },
-        onOpenProfile = { navController.navigateToTopLevel(TopLevelDestination.PROFILE) },
+        onOpenScore = { navController.navigateToScore() },
+        onOpenDailyGoal = { navController.navigateToDailyGoal() },
         onOpenUnitIntro = { unitId, levelId, lessonId ->
             navController.navigateToUnitIntro(unitId, levelId, lessonId)
         },
@@ -238,9 +260,14 @@ private fun NavGraphBuilder.hitzGraph(navController: NavHostController) {
     practiceSessionScreen(onClose = { navController.popBackStack() })
     profileScreen(
         onOpenScore = { navController.navigateToScore() },
+        onOpenDailyGoal = { navController.navigateToDailyGoal() },
         onOpenSettings = { navController.navigateToSettings() },
     )
     scoreScreen(onBack = { navController.popBackStack() })
+    dailyGoalScreen(
+        onBack = { navController.popBackStack() },
+        onOpenSettings = { navController.navigateToSettings() },
+    )
     settingsScreen(onBack = { navController.popBackStack() })
 }
 
@@ -275,20 +302,12 @@ private fun HitzScaffold(
                     DestinationKind.TopLevel -> HitzTransitions.topLevelExit
                 }
             },
-            popEnterTransition = {
-                when (initialState.destination.kind) {
-                    DestinationKind.Session -> HitzTransitions.underSessionEnter
-                    DestinationKind.Detail -> HitzTransitions.backwardEnter
-                    DestinationKind.TopLevel -> HitzTransitions.topLevelEnter
-                }
-            },
-            popExitTransition = {
-                when (initialState.destination.kind) {
-                    DestinationKind.Session -> HitzTransitions.sessionExit
-                    DestinationKind.Detail -> HitzTransitions.backwardExit
-                    DestinationKind.TopLevel -> HitzTransitions.topLevelExit
-                }
-            },
+            popEnterTransition = { popEnter(initialState.destination) },
+            popExitTransition = { popExit(initialState.destination) },
+            // The back gesture plays the same transitions as the back button, following the finger.
+            // Left out, Navigation uses its own (a fade and a scale to 70 %).
+            predictivePopEnterTransition = { popEnter(initialState.destination) },
+            predictivePopExitTransition = { popExit(initialState.destination) },
         ) {
             hitzGraph(navController)
         }

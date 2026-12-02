@@ -52,11 +52,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -64,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eus.hitz.core.designsystem.component.HitzDailyGoalChip
+import eus.hitz.core.designsystem.component.HitzScoreChip
 import eus.hitz.core.designsystem.icon.HitzIcons
 import eus.hitz.core.designsystem.motion.rememberReducedMotion
 import eus.hitz.core.designsystem.preview.HitzPreviews
@@ -109,7 +106,8 @@ fun PathScreen(
     onOpenUnitIntro: (unitId: String, levelId: String, lessonId: String?) -> Unit,
     onOpenGuidebook: (unitId: String) -> Unit,
     onStartStory: (unitId: String, levelId: String) -> Unit,
-    onOpenProfile: () -> Unit,
+    onOpenScore: () -> Unit,
+    onOpenDailyGoal: () -> Unit,
     onOpenSections: () -> Unit,
     onJump: (sectionId: String) -> Unit,
     viewModel: PathViewModel = hiltViewModel(),
@@ -121,7 +119,8 @@ fun PathScreen(
         onOpenUnitIntro = onOpenUnitIntro,
         onOpenGuidebook = onOpenGuidebook,
         onStartStory = onStartStory,
-        onOpenProfile = onOpenProfile,
+        onOpenScore = onOpenScore,
+        onOpenDailyGoal = onOpenDailyGoal,
         onOpenSections = onOpenSections,
         onSelectSection = viewModel::selectSection,
         onJump = { sectionId ->
@@ -139,7 +138,8 @@ internal fun PathContent(
     onOpenGuidebook: (unitId: String) -> Unit,
     modifier: Modifier = Modifier,
     onStartStory: (unitId: String, levelId: String) -> Unit = { _, _ -> },
-    onOpenProfile: () -> Unit = {},
+    onOpenScore: () -> Unit = {},
+    onOpenDailyGoal: () -> Unit = {},
     onOpenUnitIntro: (unitId: String, levelId: String, lessonId: String?) -> Unit = onStartLevel,
     onOpenSections: () -> Unit = {},
     onSelectSection: (sectionId: String) -> Unit = {},
@@ -177,7 +177,8 @@ internal fun PathContent(
                             onChallengeClick = { onStartLevel(it.unitId, it.levelId, null) },
                             onRecallClick = { onStartLevel(it.unitId, it.levelId, null) },
                             onOpenGuidebook = onOpenGuidebook,
-                            onOpenProfile = onOpenProfile,
+                            onOpenScore = onOpenScore,
+                            onOpenDailyGoal = onOpenDailyGoal,
                             onOpenSections = onOpenSections,
                             onSelectSection = onSelectSection,
                             onJump = onJump,
@@ -211,7 +212,8 @@ private fun LearningPath(
     onChallengeClick: (PathChallenge) -> Unit,
     onRecallClick: (PathRecall) -> Unit,
     onOpenGuidebook: (unitId: String) -> Unit,
-    onOpenProfile: () -> Unit,
+    onOpenScore: () -> Unit,
+    onOpenDailyGoal: () -> Unit,
     onOpenSections: () -> Unit,
     onSelectSection: (sectionId: String) -> Unit,
     onJump: (sectionId: String) -> Unit,
@@ -231,8 +233,10 @@ private fun LearningPath(
             level = section?.level,
             score = state.score,
             scoreMax = state.scoreMax,
-            dailyGoal = state.dailyGoal,
-            onOpenProfile = onOpenProfile,
+            goalMinutesDone = state.goalMinutesDone,
+            goalMinutes = state.goalMinutes,
+            onOpenScore = onOpenScore,
+            onOpenDailyGoal = onOpenDailyGoal,
             onOpenSections = onOpenSections,
         )
         Box(Modifier.weight(1f)) {
@@ -321,9 +325,9 @@ private fun CurrentUnitPane(
 private const val STACKED_FONT_SCALE = 1.5f
 
 /**
- * The section on show, the score and today's goal; both chips open the profile and the section's
- * name opens the sections overview. When the section changes, its name slides in from below. With
- * large fonts the chips move under the name, so it is never cut short.
+ * The section on show, the score and today's goal. The section's name opens the sections overview
+ * and each chip opens its own details, all of them forward. When the section changes, its name
+ * slides in from below. With large fonts the chips move under the name, so it is never cut short.
  */
 @Composable
 private fun PathTopBar(
@@ -332,20 +336,23 @@ private fun PathTopBar(
     level: String?,
     score: Int,
     scoreMax: Int,
-    dailyGoal: Float,
-    onOpenProfile: () -> Unit,
+    goalMinutesDone: Int,
+    goalMinutes: Int,
+    onOpenScore: () -> Unit,
+    onOpenDailyGoal: () -> Unit,
     onOpenSections: () -> Unit,
 ) {
     val padding = Modifier
         .fillMaxWidth()
         .padding(start = HitzSpacing.xl, end = HitzSpacing.lg, top = HitzSpacing.sm, bottom = HitzSpacing.sm)
+    val chips = @Composable {
+        HitzScoreChip(score, scoreMax, onClick = onOpenScore)
+        HitzDailyGoalChip(goalMinutesDone, goalMinutes, onClick = onOpenDailyGoal)
+    }
     if (LocalDensity.current.fontScale >= STACKED_FONT_SCALE) {
         Column(padding, verticalArrangement = Arrangement.spacedBy(HitzSpacing.sm)) {
             SectionTitle(section, title, level, onOpenSections)
-            Row(horizontalArrangement = Arrangement.spacedBy(HitzSpacing.sm)) {
-                ScoreChip(score, scoreMax, onClick = onOpenProfile)
-                HitzDailyGoalChip(dailyGoal, onClick = onOpenProfile)
-            }
+            Row(horizontalArrangement = Arrangement.spacedBy(HitzSpacing.sm)) { chips() }
         }
     } else {
         Row(
@@ -354,8 +361,7 @@ private fun PathTopBar(
             horizontalArrangement = Arrangement.spacedBy(HitzSpacing.sm),
         ) {
             SectionTitle(section, title, level, onOpenSections, Modifier.weight(1f))
-            ScoreChip(score, scoreMax, onClick = onOpenProfile)
-            HitzDailyGoalChip(dailyGoal, onClick = onOpenProfile)
+            chips()
         }
     }
 }
@@ -408,42 +414,6 @@ private fun SectionTitle(
                     modifier = Modifier.size(CHIP_ICON + HitzSpacing.xs),
                 )
             }
-        }
-    }
-}
-
-/** The score with its unit, so it reads as points and not as a count of something else. */
-@Composable
-private fun ScoreChip(score: Int, max: Int, onClick: () -> Unit) {
-    val description = stringResource(R.string.feature_path_score, score, max)
-    Surface(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.clearAndSetSemantics {
-            contentDescription = description
-            role = Role.Button
-            this.onClick(label = null) {
-                onClick()
-                true
-            }
-        },
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = HitzSpacing.md, vertical = HitzSpacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(HitzSpacing.xs),
-        ) {
-            Icon(
-                painterResource(HitzIcons.Level),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.size(CHIP_ICON),
-            )
-            Text(
-                text = stringResource(R.string.feature_path_score_short, score),
-                style = MaterialTheme.typography.labelLargeEmphasized,
-            )
         }
     }
 }
@@ -713,7 +683,7 @@ private fun PathContentPreview() {
             PathContent(
                 state = PathUiState.Ready(
                     path = PathPreviewData.path,
-                    dailyGoal = 0.6f,
+                    goalMinutesDone = 6,
                     seenUnitIntros = emptySet(),
                     score = 7,
                 ),

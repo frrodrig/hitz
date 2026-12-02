@@ -96,7 +96,7 @@ class PathViewModelTest {
             if (state is PathUiState.Loading) state = awaitItem()
             val ready = state as PathUiState.Ready
             assertThat(ready.path.currentNode?.levelId).isEqualTo("u01-1.l1")
-            assertThat(ready.dailyGoal).isEqualTo(0f)
+            assertThat(ready.goalMinutesDone).isEqualTo(0)
             assertThat(ready.seenUnitIntros).isEmpty()
             assertThat(ready.score).isEqualTo(0)
             assertThat(ready.scoreMax).isEqualTo(29)

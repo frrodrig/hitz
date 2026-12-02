@@ -1,7 +1,6 @@
 package eus.hitz.feature.profile
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -29,8 +28,8 @@ class ProfileScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private var goal: Int? = null
     private var scoreOpened = false
+    private var dailyGoalOpened = false
     private var settingsOpened = false
 
     private fun show(darkTheme: Boolean = false) {
@@ -38,8 +37,8 @@ class ProfileScreenTest {
             HitzTheme(darkTheme = darkTheme) {
                 ProfileContent(
                     state = ProfilePreviewData.ready,
-                    onGoalChange = { goal = it },
                     onOpenScore = { scoreOpened = true },
+                    onOpenDailyGoal = { dailyGoalOpened = true },
                     onOpenSettings = { settingsOpened = true },
                 )
             }
@@ -51,38 +50,29 @@ class ProfileScreenTest {
     }
 
     @Test
-    fun showsTodayAndTheWeek() {
+    fun theScoreTileOpensTheScore() {
         show()
         composeRule.onNodeWithText("Perfil").assertIsDisplayed()
-        scrollTo("Hoy: 6 de 10 min")
-        composeRule.onNodeWithText("Hoy: 6 de 10 min").assertIsDisplayed()
-        composeRule.onNodeWithText("Te faltan 4 minutos.").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("lunes: 120 %").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("miércoles: 60 %").assertIsDisplayed()
-    }
-
-    @Test
-    fun theScoreOpensItsDetails() {
-        show()
-        composeRule.onNodeWithContentDescription("Puntuación: 7 de 29").assertIsDisplayed()
-        composeRule.onNodeWithText("Hacia el 8: 40 %").assertIsDisplayed()
-        composeRule.onNodeWithText("Ver tu evolución").performClick()
+        composeRule.onNodeWithText("1 de 4 hitos").assertIsDisplayed()
+        composeRule.onNodeWithText("Puntuación").performClick()
         assertThat(scoreOpened).isTrue()
+        assertThat(dailyGoalOpened).isFalse()
     }
 
     @Test
-    fun theDailyGoalCanBeChanged() {
+    fun theGoalTileShowsTodayAndOpensTheDailyGoal() {
         show()
-        scrollTo("15 min")
-        composeRule.onNodeWithText("10 min").assertIsSelected()
-        composeRule.onNodeWithText("15 min").performClick()
-        assertThat(goal).isEqualTo(15)
+        composeRule.onNodeWithText("Te faltan 4 min").assertIsDisplayed()
+        composeRule.onNodeWithText("Objetivo de hoy").performClick()
+        assertThat(dailyGoalOpened).isTrue()
+        assertThat(scoreOpened).isFalse()
     }
 
     @Test
     fun achievementsShowTheirNextGoal() {
         show()
-        scrollTo("Estudio: lecciones completadas")
+        scrollTo("Lecciones completadas")
+        composeRule.onNodeWithText("Estudio").assertIsDisplayed()
         composeRule.onNodeWithText("Nivel 2 de 4 · 31 de 50").assertIsDisplayed()
     }
 

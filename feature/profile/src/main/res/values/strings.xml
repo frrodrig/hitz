@@ -4,37 +4,22 @@
     <string name="feature_profile_back">Volver</string>
     <string name="feature_profile_score_title">Tu puntuación</string>
     <string name="feature_profile_score_spoken">Puntuación: %1$d de %2$d</string>
-    <string name="feature_profile_score_scale">de %1$d · nivel %2$s</string>
-    <string name="feature_profile_score_band_first_steps">Primeros pasos</string>
-    <string name="feature_profile_score_band_first_steps_body">Reconoces palabras y frases muy básicas: saludar, presentarte y decir algunas cosas sobre ti.</string>
-    <string name="feature_profile_score_band_basics">Base sólida</string>
-    <string name="feature_profile_score_band_basics_body">Te comunicas con frases sencillas sobre temas cotidianos, como tu familia, tu casa o tus horarios.</string>
-    <string name="feature_profile_score_band_confident">A1 a tu alcance</string>
-    <string name="feature_profile_score_band_confident_body">Te desenvuelves en situaciones cotidianas sencillas, como hacer la compra, quedar con alguien o hablar de tus planes.</string>
-    <string name="feature_profile_score_band_towards_a2">Camino del A2</string>
-    <string name="feature_profile_score_band_towards_a2_body">Te desenvuelves en el día a día: cuentas recuerdos, das tu opinión, comparas y te quejas cuando algo va mal.</string>
     <string name="feature_profile_score_top">¡Has completado el nivel %1$s!</string>
-    <string name="feature_profile_score_next">Hacia el %1$d: %2$d %%</string>
     <plurals name="feature_profile_score_week">
         <item quantity="one">+%d punto esta semana</item>
         <item quantity="other">+%d puntos esta semana</item>
     </plurals>
     <string name="feature_profile_score_chart_spoken">Tu puntuación ha pasado de %1$d a %2$d.</string>
     <string name="feature_profile_score_history">Tu evolución</string>
-    <string name="feature_profile_score_can_do">Lo que ya puedes hacer</string>
-    <string name="feature_profile_score_can_do_empty">Termina tu primera unidad y aquí verás lo que ya sabes hacer en euskera.</string>
     <string name="feature_profile_score_how">Cómo se calcula</string>
     <string name="feature_profile_score_how_body">La puntuación va de 0 a %1$d en el nivel A1 del Marco Común Europeo de Referencia (MCER). Sube con cada lección, historia y repaso que completas; los retos de estrellas y los repasos acumulados son práctica extra. Al terminar el curso llegarás a %1$d.</string>
     <string name="feature_profile_score_how_body_a2">La puntuación sigue los niveles del Marco Común Europeo de Referencia (MCER): el A1 va de 0 a %1$d y el A2, hasta %2$d. Sube con cada lección, historia y repaso que completas; los retos de estrellas y los repasos acumulados son práctica extra. Por ahora el curso llega hasta %3$d; las próximas secciones del A2 lo ampliarán.</string>
     <string name="feature_profile_score_open">Ver tu evolución</string>
-    <string name="feature_profile_daily_goal">Objetivo diario</string>
-    <string name="feature_profile_today">Hoy: %1$d de %2$d min</string>
     <string name="feature_profile_goal_met">¡Objetivo de hoy cumplido!</string>
     <plurals name="feature_profile_goal_left">
         <item quantity="one">Te falta %d minuto.</item>
         <item quantity="other">Te faltan %d minutos.</item>
     </plurals>
-    <string name="feature_profile_week">Esta semana</string>
     <string name="feature_profile_week_day">%1$s: %2$d %%</string>
     <string name="feature_profile_goal_days">Días con el objetivo cumplido</string>
     <string name="feature_profile_study_minutes">Minutos de estudio</string>
@@ -83,4 +68,65 @@
     <string name="feature_profile_update_failed">%1$s · No se ha podido comprobar. Revisa la conexión.</string>
     <string name="feature_profile_update_available">%1$s · Hay una versión nueva: %2$s</string>
     <string name="feature_profile_update_download">Descargar</string>
+    <string name="feature_profile_today">Hoy: %1$d de %2$d minutos</string>
+    <string name="feature_profile_score_of">de %1$d</string>
+    <string name="feature_profile_score_level_short">nivel %1$s</string>
+    <string name="feature_profile_score_next_milestone">Siguiente hito</string>
+    <string name="feature_profile_score_units_done">Ya has terminado %1$d de sus %2$d unidades.</string>
+    <string name="feature_profile_score_soon">Próximamente</string>
+    <string name="feature_profile_score_soon_body">Llegará con las próximas secciones del curso.</string>
+    <string name="feature_profile_score_today">Hoy</string>
+    <string name="feature_profile_score_level_title">Nivel %1$s</string>
+    <string name="feature_profile_score_level_points">De %1$d a %2$d puntos</string>
+    <string name="feature_profile_score_milestone_spoken">Hito de %1$d puntos: %2$s. %3$s</string>
+    <string name="feature_profile_score_milestone_open">Desplegado</string>
+    <string name="feature_profile_score_milestone_closed">Plegado</string>
+    <string name="feature_profile_score_milestone_show">ver lo que sabes hacer</string>
+    <string name="feature_profile_score_milestone_hide">ocultar lo que sabes hacer</string>
+    <string name="feature_profile_score_unit_done">Terminada</string>
+    <string name="feature_profile_score_unit_left">Pendiente</string>
+    <string name="feature_profile_score_locked">Bloqueado</string>
+    <string name="feature_profile_score_can_do">Lo que puedes hacer</string>
+    <string name="feature_profile_score_can_do_hint">Cada sección que terminas es un hito. Toca uno conseguido para ver todo lo que sabes hacer.</string>
+    <string name="feature_profile_score_total">%1$d en total</string>
+    <string name="feature_profile_score_reached">Hito «%1$s»</string>
+    <string name="feature_profile_score_next">Siguiente: «%1$s»</string>
+    <string name="feature_profile_score_tile">Puntuación</string>
+    <string name="feature_profile_score_tile_scale">de %1$d · %2$s</string>
+    <string name="feature_profile_goal_title">Tu objetivo diario</string>
+    <string name="feature_profile_goal_tile">Objetivo de hoy</string>
+    <string name="feature_profile_goal_tile_met">¡Cumplido!</string>
+    <string name="feature_profile_goal_of">de %1$d min</string>
+    <string name="feature_profile_goal_today">hoy</string>
+    <string name="feature_profile_goal_steady">Tu constancia</string>
+    <string name="feature_profile_on">Activado</string>
+    <string name="feature_profile_off">Desactivado</string>
+    <plurals name="feature_profile_score_points_left">
+        <item quantity="one">Te falta %d punto.</item>
+        <item quantity="other">Te faltan %d puntos.</item>
+    </plurals>
+    <plurals name="feature_profile_score_bar_level">
+        <item quantity="one">%2$s · %1$d hito</item>
+        <item quantity="other">%2$s · %1$d hitos</item>
+    </plurals>
+    <plurals name="feature_profile_score_here">
+        <item quantity="one">Estás aquí · %d punto</item>
+        <item quantity="other">Estás aquí · %d puntos</item>
+    </plurals>
+    <plurals name="feature_profile_score_stage_left">
+        <item quantity="one">Te falta %1$d punto · %2$d de %3$d unidades</item>
+        <item quantity="other">Te faltan %1$d puntos · %2$d de %3$d unidades</item>
+    </plurals>
+    <plurals name="feature_profile_score_points_away">
+        <item quantity="one">a %d punto</item>
+        <item quantity="other">a %d puntos</item>
+    </plurals>
+    <plurals name="feature_profile_score_milestones">
+        <item quantity="one">%1$d de %2$d hito</item>
+        <item quantity="other">%1$d de %2$d hitos</item>
+    </plurals>
+    <plurals name="feature_profile_goal_tile_left">
+        <item quantity="one">Te falta %d min</item>
+        <item quantity="other">Te faltan %d min</item>
+    </plurals>
 </resources>

@@ -58,6 +58,34 @@ object ScoreRules {
                 }
             }
 
+    /**
+     * Where each section ends on the scale, in exact points and course order. A level published
+     * section by section also gets the ends of the sections it is still to have, with no section.
+     */
+    fun sectionEnds(course: Course, units: Map<String, CourseUnit>): List<SectionEnd> =
+        course.sections.groupBy { it.level }
+            .toSortedMap(compareBy { level -> TOPS.keys.indexOf(level) })
+            .flatMap { (level, sections) ->
+                val bottom = bottom(level).toFloat()
+                val span = top(level) - bottom
+                val planned = PLANNED_SECTIONS[level]
+                if (planned == null) {
+                    // One group: the level's points are spread over the steps of all its sections.
+                    val counts = sections.map { section ->
+                        section.units.mapNotNull { units[it] }.sumOf { it.steps().size }
+                    }
+                    val total = counts.sum()
+                    val done = counts.runningReduce(Int::plus)
+                    sections.mapIndexed { index, section ->
+                        SectionEnd(level, section, if (total == 0) bottom else bottom + span * done[index] / total)
+                    }
+                } else {
+                    val share = span / planned
+                    sections.mapIndexed { index, section -> SectionEnd(level, section, bottom + share * (index + 1)) } +
+                        (sections.size until planned).map { SectionEnd(level, null, bottom + share * (it + 1)) }
+                }
+            }
+
     /** Completion ids of the required steps, in course order. */
     fun steps(course: Course, units: Map<String, CourseUnit>): List<String> =
         stepsByLevel(course, units).values.flatten()
@@ -87,3 +115,6 @@ object ScoreRules {
 
 /** Steps of the course that share [span] points evenly (see [ScoreRules]). */
 data class ScoreGroup(val level: String, val steps: List<String>, val span: Float)
+
+/** Where [section] ends on the scale; no section for one that is planned but not published yet. */
+data class SectionEnd(val level: String, val section: Section?, val points: Float)

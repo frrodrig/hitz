@@ -2,6 +2,8 @@
 
 package eus.hitz.feature.profile
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,66 +12,67 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eus.hitz.core.designsystem.component.HitzDailyGoalRing
 import eus.hitz.core.designsystem.component.HitzMascot
+import eus.hitz.core.designsystem.component.HitzScoreBadge
 import eus.hitz.core.designsystem.icon.HitzIcons
 import eus.hitz.core.designsystem.preview.HitzPreviews
 import eus.hitz.core.designsystem.theme.HitzSpacing
+import eus.hitz.core.designsystem.theme.HitzTextStyles
 import eus.hitz.core.designsystem.theme.HitzTheme
 import eus.hitz.core.domain.gamification.AchievementProgress
 import eus.hitz.core.domain.gamification.AchievementType
-import eus.hitz.core.domain.gamification.DailyGoalRules
 import eus.hitz.core.domain.gamification.DailyProgress
 import eus.hitz.core.domain.gamification.PlayerSummary
 import eus.hitz.core.domain.gamification.WeekDay
 import eus.hitz.core.domain.score.Score
 import eus.hitz.core.domain.settings.UserSettings
 import eus.hitz.feature.profile.score.ScorePreviewData
-import eus.hitz.feature.profile.score.ScoreSummary
-import java.time.LocalDate
-import java.time.format.TextStyle
-import java.util.Locale
 
-private const val PERCENT = 100
-private val TODAY_RING = 72.dp
-private val DAY_RING = 32.dp
+private const val LARGE_FONT_SCALE = 1.5f
+private val CONTENT_MAX_WIDTH = 640.dp
+private val TILE_ICON = 24.dp
+private val TILE_NUMBER = 48.sp
+private val BADGE = 40.dp
+private val BADGE_ICON = 22.dp
+private val CHEVRON = 20.dp
 
 @Composable
 fun ProfileScreen(
     onOpenScore: () -> Unit,
+    onOpenDailyGoal: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
@@ -77,51 +80,39 @@ fun ProfileScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     ProfileContent(
         state = state,
-        onGoalChange = viewModel::setDailyGoal,
         onOpenScore = onOpenScore,
+        onOpenDailyGoal = onOpenDailyGoal,
         onOpenSettings = onOpenSettings,
         modifier = modifier,
     )
 }
 
 /**
- * Who the learner is and how they are doing: the score, the daily goal and this week, and
- * achievements. The settings have their own screen, behind the gear in the header.
+ * The learner at a glance: the score and today's goal, each one a small version of its details'
+ * header and a way into them, and the achievements, which live only here. The settings are behind
+ * the gear in the header.
  */
 @Composable
 internal fun ProfileContent(
     state: ProfileUiState,
-    onGoalChange: (minutes: Int) -> Unit,
     onOpenScore: () -> Unit,
+    onOpenDailyGoal: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier.fillMaxSize()) {
         when (state) {
             ProfileUiState.Loading -> Box(contentAlignment = Alignment.Center) { LoadingIndicator() }
-            is ProfileUiState.Ready -> LazyColumn(
-                contentPadding = PaddingValues(vertical = HitzSpacing.xl),
-                verticalArrangement = Arrangement.spacedBy(HitzSpacing.sm),
-            ) {
-                item(key = "header") { Header(onOpenSettings) }
-                sectionTitle(R.string.feature_profile_score_title)
-                item(key = "score") { ScoreCard(state.score, onOpenScore) }
-                sectionTitle(R.string.feature_profile_daily_goal)
-                item(key = "daily-goal") { DailyGoalCard(state.player) }
-                item(key = "goal-choice") { GoalChoice(state.settings.dailyGoalMinutes, onGoalChange) }
-                sectionTitle(R.string.feature_profile_achievements)
-                item(key = "stars") {
-                    StatCard(
-                        icon = HitzIcons.Star,
-                        value = stringResource(R.string.feature_profile_stars_value, state.stars, state.maxStars),
-                        label = stringResource(R.string.feature_profile_stars),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = HitzSpacing.lg),
-                    )
-                }
-                item(key = "achievements") {
-                    Group(state.player.achievements) { achievement, shape -> AchievementRow(achievement, shape) }
+            is ProfileUiState.Ready -> Box(contentAlignment = Alignment.TopCenter) {
+                LazyColumn(
+                    modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH),
+                    contentPadding = PaddingValues(vertical = HitzSpacing.xl),
+                    verticalArrangement = Arrangement.spacedBy(HitzSpacing.sm),
+                ) {
+                    item(key = "header") { Header(onOpenSettings) }
+                    item(key = "tiles") { SummaryTiles(state, onOpenScore, onOpenDailyGoal) }
+                    sectionTitle(R.string.feature_profile_achievements)
+                    item(key = "achievements") { Achievements(state) }
                 }
             }
         }
@@ -152,176 +143,174 @@ private fun Header(onOpenSettings: () -> Unit) {
     }
 }
 
-/** The hero of the profile: where the learner stands, on the brand's tonal container. */
+/** The score and today's goal side by side, or one over the other with large fonts. */
 @Composable
-private fun ScoreCard(score: Score, onOpenScore: () -> Unit) {
-    Surface(
-        onClick = onOpenScore,
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = HitzSpacing.lg),
-    ) {
-        Column(Modifier.padding(HitzSpacing.xl), verticalArrangement = Arrangement.spacedBy(HitzSpacing.md)) {
-            ScoreSummary(score)
-            Text(
-                text = stringResource(R.string.feature_profile_score_open),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
+private fun SummaryTiles(state: ProfileUiState.Ready, onOpenScore: () -> Unit, onOpenDailyGoal: () -> Unit) {
+    val large = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+    val score = @Composable { modifier: Modifier -> ScoreTile(state.score, onOpenScore, modifier) }
+    val goal = @Composable { modifier: Modifier -> GoalTile(state.player.today, onOpenDailyGoal, modifier) }
+    val padding = Modifier.padding(horizontal = HitzSpacing.lg)
+    if (large) {
+        Column(padding, verticalArrangement = Arrangement.spacedBy(HitzSpacing.sm)) {
+            score(Modifier.fillMaxWidth())
+            goal(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(padding, horizontalArrangement = Arrangement.spacedBy(HitzSpacing.sm)) {
+            score(Modifier.weight(1f))
+            goal(Modifier.weight(1f))
         }
     }
 }
 
+/** The score's header in small: same colour, figure and badge; it opens the score's details. */
 @Composable
-private fun DailyGoalCard(player: PlayerSummary) {
+private fun ScoreTile(score: Score, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val reached = score.milestones.count { it.isReached }
+    Tile(
+        label = stringResource(R.string.feature_profile_score_tile),
+        icon = { HitzScoreBadge(size = TILE_ICON) },
+        figure = score.value.toString(),
+        unit = stringResource(R.string.feature_profile_score_tile_scale, score.max, score.level),
+        status = pluralStringResource(
+            R.plurals.feature_profile_score_milestones,
+            score.milestones.size,
+            reached,
+            score.milestones.size,
+        ),
+        container = MaterialTheme.colorScheme.primaryContainer,
+        content = MaterialTheme.colorScheme.onPrimaryContainer,
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+/** Today's goal in small: the ring, the minutes and what is left; it opens the goal's details. */
+@Composable
+private fun GoalTile(today: DailyProgress, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Tile(
+        label = stringResource(R.string.feature_profile_goal_tile),
+        icon = {
+            HitzDailyGoalRing(
+                progress = today.progress,
+                size = TILE_ICON,
+                trackColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = RING_TRACK_ALPHA),
+            )
+        },
+        figure = today.minutesDone.toString(),
+        unit = stringResource(R.string.feature_profile_goal_of, today.goalMinutes),
+        status = if (today.goalMet) {
+            stringResource(R.string.feature_profile_goal_tile_met)
+        } else {
+            pluralStringResource(R.plurals.feature_profile_goal_tile_left, today.minutesLeft, today.minutesLeft)
+        },
+        container = MaterialTheme.colorScheme.secondaryContainer,
+        content = MaterialTheme.colorScheme.onSecondaryContainer,
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+private const val RING_TRACK_ALPHA = 0.16f
+
+@Composable
+private fun Tile(
+    label: String,
+    icon: @Composable () -> Unit,
+    figure: String,
+    unit: String,
+    status: String,
+    container: Color,
+    content: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Surface(
+        onClick = onClick,
+        modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = HitzSpacing.lg),
+        color = container,
+        contentColor = content,
     ) {
         Column(
-            modifier = Modifier.padding(HitzSpacing.xl),
-            verticalArrangement = Arrangement.spacedBy(HitzSpacing.lg),
+            modifier = Modifier.padding(
+                start = HitzSpacing.lg + HitzSpacing.xxs,
+                end = HitzSpacing.lg,
+                top = HitzSpacing.lg,
+                bottom = HitzSpacing.lg + HitzSpacing.xxs,
+            ),
+            verticalArrangement = Arrangement.spacedBy(HitzSpacing.xs + HitzSpacing.xxs),
         ) {
-            Today(player.today)
-            Text(
-                text = stringResource(R.string.feature_profile_week),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                player.week.forEach { WeekDayItem(it) }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(HitzSpacing.sm)) {
-                StatCard(
-                    icon = HitzIcons.Check,
-                    value = player.goalDays.toString(),
-                    label = stringResource(R.string.feature_profile_goal_days),
-                    modifier = Modifier.weight(1f),
-                )
-                StatCard(
-                    icon = HitzIcons.Book,
-                    value = player.totalMinutes.toString(),
-                    label = stringResource(R.string.feature_profile_study_minutes),
-                    modifier = Modifier.weight(1f),
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(HitzSpacing.sm),
+            ) {
+                icon()
+                Text(label, style = MaterialTheme.typography.labelLargeEmphasized, modifier = Modifier.weight(1f))
+                Icon(
+                    painter = painterResource(HitzIcons.ChevronRight),
+                    contentDescription = null,
+                    modifier = Modifier.size(CHEVRON),
                 )
             }
+            Row(
+                modifier = Modifier.padding(top = HitzSpacing.xs + HitzSpacing.xxs),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(HitzSpacing.xs + HitzSpacing.xxs),
+            ) {
+                Text(figure, style = TileNumber)
+                Text(
+                    text = unit,
+                    style = MaterialTheme.typography.bodyMediumEmphasized,
+                    modifier = Modifier.padding(bottom = HitzSpacing.xs),
+                )
+            }
+            Text(status, style = MaterialTheme.typography.titleSmallEmphasized)
+        }
+    }
+}
+
+private val TileNumber: TextStyle
+    get() = HitzTextStyles.heroNumeral.copy(fontSize = TILE_NUMBER, lineHeight = TILE_NUMBER)
+
+/** The stars of the challenges and every achievement, as one group of rows with their badges. */
+@Composable
+private fun Achievements(state: ProfileUiState.Ready) {
+    val achievements = state.player.achievements
+    Group(listOf<AchievementProgress?>(null) + achievements) { achievement, shape ->
+        if (achievement == null) {
+            StarsRow(state.stars, state.maxStars, shape)
+        } else {
+            AchievementRow(achievement, shape)
         }
     }
 }
 
 @Composable
-private fun Today(today: DailyProgress) {
+private fun StarsRow(stars: Int, maxStars: Int, shape: Shape) {
     Row(
-        modifier = Modifier.semantics(mergeDescendants = true) {},
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = HitzSpacing.lg, vertical = HitzSpacing.md + HitzSpacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(HitzSpacing.lg),
+        horizontalArrangement = Arrangement.spacedBy(HitzSpacing.md + HitzSpacing.xxs),
     ) {
-        HitzDailyGoalRing(today.progress, size = TODAY_RING)
-        Column(verticalArrangement = Arrangement.spacedBy(HitzSpacing.xs)) {
-            Text(
-                text = stringResource(R.string.feature_profile_today, today.minutesDone, today.goalMinutes),
-                style = MaterialTheme.typography.titleLargeEmphasized,
-            )
-            Text(
-                text = if (today.goalMet) {
-                    stringResource(R.string.feature_profile_goal_met)
-                } else {
-                    pluralStringResource(R.plurals.feature_profile_goal_left, today.minutesLeft, today.minutesLeft)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun WeekDayItem(day: WeekDay) {
-    // Day names in the app's language (Basque or Spanish), not the device's.
-    val locale = Locale.forLanguageTag(if (LocalConfiguration.current.locales[0].language == "eu") "eu" else "es")
-    val dayOfWeek = LocalDate.ofEpochDay(day.epochDay).dayOfWeek
-    val percent = (day.progress * PERCENT).toInt()
-    val description = stringResource(
-        R.string.feature_profile_week_day,
-        dayOfWeek.getDisplayName(TextStyle.FULL, locale),
-        percent,
-    )
-    Column(
-        modifier = Modifier.clearAndSetSemantics { contentDescription = description },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(HitzSpacing.xs),
-    ) {
-        HitzDailyGoalRing(if (day.isFuture) 0f else day.progress, size = DAY_RING)
-        Text(
-            text = dayOfWeek.getDisplayName(TextStyle.NARROW, locale),
-            style = with(MaterialTheme.typography) { if (day.isToday) labelLargeEmphasized else labelLarge },
-            color = if (day.isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        Badge(
+            icon = HitzIcons.Star,
+            container = MaterialTheme.colorScheme.tertiaryContainer,
+            content = MaterialTheme.colorScheme.onTertiaryContainer,
         )
-    }
-}
-
-@Composable
-private fun StatCard(icon: Int, value: String, label: String, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier.semantics(mergeDescendants = true) {},
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    ) {
-        Row(
-            modifier = Modifier.padding(HitzSpacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(HitzSpacing.sm),
-        ) {
-            Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Column {
-                Text(value, style = MaterialTheme.typography.titleLargeEmphasized)
-                Text(label, style = MaterialTheme.typography.bodySmall)
-            }
-        }
-    }
-}
-
-/** How many minutes a day count as the goal. */
-@Composable
-private fun GoalChoice(selected: Int, onGoalChange: (Int) -> Unit) {
-    Column(
-        modifier = Modifier.padding(horizontal = HitzSpacing.xl, vertical = HitzSpacing.sm),
-        verticalArrangement = Arrangement.spacedBy(HitzSpacing.sm),
-    ) {
-        Text(stringResource(R.string.feature_profile_goal_choose), style = MaterialTheme.typography.titleMedium)
-        // A connected button group: M3 Expressive's replacement for segmented buttons.
-        val options = DailyGoalRules.GOAL_OPTIONS
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        ) {
-            options.forEachIndexed { index, minutes ->
-                val checked = minutes == selected
-                ToggleButton(
-                    checked = checked,
-                    onCheckedChange = { onGoalChange(minutes) },
-                    shapes = when (index) {
-                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                        options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                    },
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics {
-                            role = Role.RadioButton
-                            this.selected = checked
-                        },
-                ) {
-                    Text(stringResource(R.string.feature_profile_goal_option, minutes), maxLines = 1)
-                }
-            }
-        }
         Text(
-            text = stringResource(R.string.feature_profile_goal_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text = stringResource(R.string.feature_profile_stars),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = stringResource(R.string.feature_profile_stars_value, stars, maxStars),
+            style = MaterialTheme.typography.titleMediumEmphasized,
         )
     }
 }
@@ -338,6 +327,9 @@ private fun AchievementRow(progress: AchievementProgress, shape: Shape) {
             AchievementType.ThreeStars -> R.string.feature_profile_achievement_three_stars
         },
     )
+    // "Constancia: días con el objetivo cumplido": the name, then what it counts.
+    val title = name.substringBefore(": ")
+    val counts = name.substringAfter(": ", missingDelimiterValue = "").replaceFirstChar { it.uppercase() }
     val next = progress.nextTarget
     val tiers = progress.type.thresholds.size
     val supporting = if (next == null) {
@@ -345,37 +337,67 @@ private fun AchievementRow(progress: AchievementProgress, shape: Shape) {
     } else {
         stringResource(R.string.feature_profile_achievement_next, progress.tier, tiers, progress.value, next)
     }
-    ProgressRow(name, supporting, if (next == null) 1f else progress.value.toFloat() / next, next == null, shape)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = HitzSpacing.lg, vertical = HitzSpacing.md + HitzSpacing.xxs),
+        horizontalArrangement = Arrangement.spacedBy(HitzSpacing.md + HitzSpacing.xxs),
+    ) {
+        Badge(
+            icon = progress.type.icon,
+            container = MaterialTheme.colorScheme.tertiary,
+            content = MaterialTheme.colorScheme.onTertiary,
+            cookie = true,
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(HitzSpacing.xxs)) {
+            Text(title, style = MaterialTheme.typography.titleSmallEmphasized)
+            if (counts.isNotEmpty()) {
+                Text(
+                    text = counts,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            LinearProgressIndicator(
+                progress = { if (next == null) 1f else (progress.value.toFloat() / next).coerceIn(0f, 1f) },
+                color = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier.fillMaxWidth().padding(vertical = HitzSpacing.xs + HitzSpacing.xxs),
+            )
+            Text(
+                text = supporting,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
+/** An achievement's badge: a cookie for the achievements, a circle for the stars. */
 @Composable
-private fun ProgressRow(title: String, supporting: String, fraction: Float, done: Boolean, shape: Shape) {
-    ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = {
-            Column(verticalArrangement = Arrangement.spacedBy(HitzSpacing.xs)) {
-                Text(supporting)
-                LinearProgressIndicator(
-                    progress = { fraction.coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        },
-        trailingContent = if (done) {
-            {
-                Icon(
-                    painterResource(HitzIcons.Check),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-        } else {
-            null
-        },
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.clip(shape),
-    )
+private fun Badge(@DrawableRes icon: Int, container: Color, content: Color, cookie: Boolean = false, size: Dp = BADGE) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(if (cookie) MaterialShapes.Cookie9Sided.toShape() else MaterialShapes.Circle.toShape())
+            .background(container),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = content, modifier = Modifier.size(BADGE_ICON))
+    }
 }
+
+private val AchievementType.icon: Int
+    get() = when (this) {
+        AchievementType.GoalDays -> HitzIcons.CalendarCheck
+        AchievementType.StudyMinutes -> HitzIcons.Clock
+        AchievementType.Lessons -> HitzIcons.Book
+        AchievementType.Perfect -> HitzIcons.Verified
+        AchievementType.Stories -> HitzIcons.Stories
+        AchievementType.ThreeStars -> HitzIcons.Star
+    }
 
 @HitzPreviews
 @Composable
@@ -383,8 +405,8 @@ private fun ProfileContentPreview() {
     HitzTheme {
         ProfileContent(
             state = ProfilePreviewData.ready,
-            onGoalChange = {},
             onOpenScore = {},
+            onOpenDailyGoal = {},
             onOpenSettings = {},
         )
     }
