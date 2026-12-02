@@ -65,7 +65,7 @@ class ScoreContentTest {
         composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Te faltan 2 puntos · 4 de 6 unidades"))
         composeRule.onNodeWithText("Estás aquí · 12 puntos").assertIsDisplayed()
         composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Día a día"))
-        composeRule.onAllNodesWithContentDescription("Bloqueado").assertCountEquals(2)
+        composeRule.onAllNodesWithContentDescription("Bloqueado").assertCountEquals(6)
     }
 
     @Test

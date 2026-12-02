@@ -3,7 +3,6 @@
     <string name="feature_profile_title">Perfil</string>
     <string name="feature_profile_back">Volver</string>
     <string name="feature_profile_score_title">Tu puntuación</string>
-    <string name="feature_profile_score_spoken">Puntuación: %1$d de %2$d</string>
     <string name="feature_profile_score_top">¡Has completado el nivel %1$s!</string>
     <plurals name="feature_profile_score_week">
         <item quantity="one">+%d punto esta semana</item>
@@ -70,7 +69,6 @@
     <string name="feature_profile_update_download">Descargar</string>
     <string name="feature_profile_today">Hoy: %1$d de %2$d minutos</string>
     <string name="feature_profile_score_of">de %1$d</string>
-    <string name="feature_profile_score_level_short">nivel %1$s</string>
     <string name="feature_profile_score_next_milestone">Siguiente hito</string>
     <string name="feature_profile_score_units_done">Ya has terminado %1$d de sus %2$d unidades.</string>
     <string name="feature_profile_score_soon">Próximamente</string>
@@ -94,7 +92,7 @@
     <string name="feature_profile_score_tile">Puntuación</string>
     <string name="feature_profile_score_tile_scale">de %1$d · %2$s</string>
     <string name="feature_profile_goal_title">Tu objetivo diario</string>
-    <string name="feature_profile_goal_tile">Objetivo de hoy</string>
+    <string name="feature_profile_goal_tile">Hoy</string>
     <string name="feature_profile_goal_tile_met">¡Cumplido!</string>
     <string name="feature_profile_goal_of">de %1$d min</string>
     <string name="feature_profile_goal_today">hoy</string>
@@ -129,4 +127,5 @@
         <item quantity="one">Te falta %d min</item>
         <item quantity="other">Te faltan %d min</item>
     </plurals>
+    <string name="feature_profile_score_spoken_level">Puntuación: %1$d de %2$d, nivel %3$s</string>
 </resources>

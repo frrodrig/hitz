@@ -53,7 +53,7 @@ class ProfileScreenTest {
     fun theScoreTileOpensTheScore() {
         show()
         composeRule.onNodeWithText("Perfil").assertIsDisplayed()
-        composeRule.onNodeWithText("1 de 4 hitos").assertIsDisplayed()
+        composeRule.onNodeWithText("1 de 8 hitos").assertIsDisplayed()
         composeRule.onNodeWithText("Puntuación").performClick()
         assertThat(scoreOpened).isTrue()
         assertThat(dailyGoalOpened).isFalse()
@@ -63,7 +63,7 @@ class ProfileScreenTest {
     fun theGoalTileShowsTodayAndOpensTheDailyGoal() {
         show()
         composeRule.onNodeWithText("Te faltan 4 min").assertIsDisplayed()
-        composeRule.onNodeWithText("Objetivo de hoy").performClick()
+        composeRule.onNodeWithText("Hoy").performClick()
         assertThat(dailyGoalOpened).isTrue()
         assertThat(scoreOpened).isFalse()
     }

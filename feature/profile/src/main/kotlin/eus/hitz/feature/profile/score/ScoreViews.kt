@@ -87,7 +87,7 @@ private val DOT_HALO = 2.dp
  */
 @Composable
 internal fun ScoreHero(score: Score, onOpenHistory: () -> Unit, modifier: Modifier = Modifier) {
-    val spoken = stringResource(R.string.feature_profile_score_spoken, score.value, score.max)
+    val spoken = stringResource(R.string.feature_profile_score_spoken_level, score.value, score.max, score.level)
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
@@ -103,17 +103,15 @@ internal fun ScoreHero(score: Score, onOpenHistory: () -> Unit, modifier: Modifi
                     style = HitzTextStyles.heroNumeral,
                     modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
                 )
-                Column(Modifier.weight(1f).padding(bottom = HitzSpacing.sm)) {
-                    Text(
-                        text = stringResource(R.string.feature_profile_score_of, score.max),
-                        style = MaterialTheme.typography.titleMediumEmphasized,
-                        modifier = Modifier.clearAndSetSemantics {},
-                    )
-                    Text(
-                        text = stringResource(R.string.feature_profile_score_level_short, score.level),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+                // The level is on the badge; TalkBack hears it with the score.
+                Text(
+                    text = stringResource(R.string.feature_profile_score_of, score.max),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(bottom = HitzSpacing.sm)
+                        .clearAndSetSemantics {},
+                )
                 HitzScoreBadge(size = HERO_BADGE, level = score.level, modifier = Modifier.align(Alignment.Top))
             }
             NextMilestone(score)

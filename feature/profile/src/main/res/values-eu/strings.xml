@@ -4,7 +4,6 @@
     <string name="feature_profile_title">Profila</string>
     <string name="feature_profile_back">Itzuli</string>
     <string name="feature_profile_score_title">Zure puntuazioa</string>
-    <string name="feature_profile_score_spoken">Puntuazioa: %2$d-tik %1$d</string>
     <string name="feature_profile_score_top">%1$s maila osatu duzu!</string>
     <plurals name="feature_profile_score_week">
         <item quantity="one">+%d puntu aste honetan</item>
@@ -73,7 +72,6 @@
     <!-- TODO(revisión-nativa): textos de la puntuación por hitos y del objetivo diario. -->
     <string name="feature_profile_today">Gaur: %2$d minututik %1$d</string>
     <string name="feature_profile_score_of">%1$d-tik</string>
-    <string name="feature_profile_score_level_short">%1$s maila</string>
     <string name="feature_profile_score_next_milestone">Hurrengo mugarria</string>
     <string name="feature_profile_score_units_done">Bere %2$d unitateetatik %1$d amaitu dituzu.</string>
     <string name="feature_profile_score_soon">Laster</string>
@@ -97,7 +95,7 @@
     <string name="feature_profile_score_tile">Puntuazioa</string>
     <string name="feature_profile_score_tile_scale">%1$d-tik · %2$s</string>
     <string name="feature_profile_goal_title">Zure eguneko helburua</string>
-    <string name="feature_profile_goal_tile">Gaurko helburua</string>
+    <string name="feature_profile_goal_tile">Gaur</string>
     <string name="feature_profile_goal_tile_met">Beteta!</string>
     <string name="feature_profile_goal_of">%1$d minututik</string>
     <string name="feature_profile_goal_today">gaur</string>
@@ -132,4 +130,5 @@
         <item quantity="one">Minutu %d falta</item>
         <item quantity="other">%d minutu falta</item>
     </plurals>
+    <string name="feature_profile_score_spoken_level">Puntuazioa: %2$d-tik %1$d, %3$s maila</string>
 </resources>

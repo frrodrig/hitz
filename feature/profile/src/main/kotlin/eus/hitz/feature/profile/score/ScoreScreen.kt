@@ -323,14 +323,36 @@ internal object ScorePreviewData {
             },
     )
 
-    private val thirdSection = MilestoneSection(
-        id = "s3",
-        title = text("Día a día", "Egunez egun"),
-        description = text(
+    /** The sections after the second one, as in the course, without units (they are locked). */
+    private val laterSections = listOf(
+        "s3" to text("Día a día", "Egunez egun") to text(
             "Contar lo que has hecho y harás, hablar de la salud y cuidar el entorno.",
             "Egin duzuna eta egingo duzuna kontatu, osasunaz hitz egin eta ingurua zaindu.",
         ),
-        units = emptyList(),
+        "s4" to text("Mirando al mundo", "Munduari begira") to text(
+            "Comparar lugares, hablar del trabajo y del tiempo libre.",
+            "Lekuak alderatu, lanaz eta aisialdiaz hitz egin.",
+        ),
+        "s5" to text("Entre amigos", "Lagunartean") to text(
+            "Hablar de tus costumbres y recuerdos, dar tu opinión y contar lo que ha pasado.",
+            "Zure ohiturez eta oroitzapenez hitz egin, iritzia eman eta gertatutakoa kontatu.",
+        ),
+        "s6" to text("A nuestro alrededor", "Gure inguruan") to text(
+            "Comparar personas, opinar sobre cambios, describir tu entorno, dar consejos y quejarte.",
+            "Pertsonak alderatu, aldaketei buruz iritzia eman, ingurua deskribatu, aholkuak eman eta kexatu.",
+        ),
+    ).map { (head, description) -> MilestoneSection(head.first, head.second, description, emptyList()) }
+
+    /** The course's milestones as the app computes them: four in A1, two published in A2, two to come. */
+    private val courseMilestones = listOf(
+        Milestone(CefrLevel.A1, 7, firstSection, progress = 1f, reachedOn = TODAY - 12),
+        Milestone(CefrLevel.A1, 14, secondSection, progress = 0.68f, reachedOn = null),
+        Milestone(CefrLevel.A1, 21, laterSections[0], progress = 0f, reachedOn = null),
+        Milestone(CefrLevel.A1, 29, laterSections[1], progress = 0f, reachedOn = null),
+        Milestone(CefrLevel.A2, 36, laterSections[2], progress = 0f, reachedOn = null),
+        Milestone(CefrLevel.A2, 44, laterSections[3], progress = 0f, reachedOn = null),
+        Milestone(CefrLevel.A2, 51, null, progress = 0f, reachedOn = null),
+        Milestone(CefrLevel.A2, 59, null, progress = 0f, reachedOn = null),
     )
 
     val score = Score(
@@ -346,25 +368,17 @@ internal object ScorePreviewData {
             ScorePoint(TODAY - 6, 9),
             ScorePoint(TODAY, 12),
         ),
-        milestones = listOf(
-            Milestone(CefrLevel.A1, 7, firstSection, progress = 1f, reachedOn = TODAY - 12),
-            Milestone(CefrLevel.A1, 14, secondSection, progress = 0.68f, reachedOn = null),
-            Milestone(CefrLevel.A1, 21, thirdSection, progress = 0f, reachedOn = null),
-            Milestone(CefrLevel.A2, 51, null, progress = 0f, reachedOn = null),
-        ),
+        milestones = courseMilestones,
     )
 
     val newLearner = Score(
         value = 0,
-        max = ScoreRules.A1_TOP,
+        max = 44,
         level = CefrLevel.A1,
         progressToNext = 0f,
         gainedThisWeek = 0,
         history = listOf(ScorePoint(TODAY, 0)),
-        milestones = listOf(
-            Milestone(CefrLevel.A1, 7, firstSection.notDone(), progress = 0f, reachedOn = null),
-            Milestone(CefrLevel.A1, 14, secondSection.notDone(), progress = 0f, reachedOn = null),
-        ),
+        milestones = courseMilestones.map { it.copy(section = it.section?.notDone(), progress = 0f, reachedOn = null) },
     )
 }
 
