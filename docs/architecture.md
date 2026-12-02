@@ -8,7 +8,7 @@
 :feature:path              Learning path (nodes, sections, unit introduction and guidebook)
 :feature:lesson            Lesson engine, exercises, stories, placement tests and practice sessions
 :feature:practice          Practice hub and unit review (words, guide, phrases, story)
-:feature:profile           Score, daily goal and week, achievements, settings
+:feature:profile           Profile (summary, achievements), score and daily goal details, settings
 :core:designsystem         Material 3 theme, components and previews (see design-system.md)
 :core:data                 Repositories, Room, DataStore, bundled course content (assets/)
 :core:domain               Use cases and repository interfaces (pure Kotlin)
@@ -204,7 +204,8 @@ tables for XP, streaks, hearts, gems and leagues). Days follow the learner's loc
   `SessionReward` (daily goal before and after, new achievement tiers). The end screens show it;
   the session that reaches 100 % gets the celebration ("you've done what you need for today").
 - `ObservePlayerUseCase` gives the `PlayerSummary`: today, the week (Monday first), days with the
-  goal met, total minutes and achievements. The path shows today's ring; it opens the profile.
+  goal met, total minutes and achievements. The path shows today's ring; it opens the daily goal's
+  details (`DailyGoalRoute`), where the minutes a day are chosen.
 - **Daily goal reminder**: opt-in from the profile (asks for the notification permission on
   Android 13+). `WorkManagerReminderScheduler` runs `DailyGoalReminderWorker` daily around 19:00;
   it notifies only if today's goal is not met yet ("X minutes left"). It replaces the old streak
@@ -212,7 +213,7 @@ tables for XP, streaks, hearts, gems and leagues). Days follow the learner's loc
 
 ## Score
 
-The profile shows a score on a CEFR-aligned scale (`ScoreRules`, `ObserveScoreUseCase`,
+The path and the profile show a score on a CEFR-aligned scale (`ScoreRules`, `ObserveScoreUseCase`,
 `eus.hitz.core.domain.score`). Each section has a CEFR `level` in `course.json`, and each level fills
 its own stretch: A1 goes from 0 to 29 and A2 from 29 to 59. Adding
 a level to the course never lowers a learner's score; the top is that of the course's last level.
@@ -225,13 +226,16 @@ a level to the course never lowers a learner's score; the top is that of the cou
   spread over that section's steps. Score = ⌊Σ span × steps done / steps⌋ over the groups, and the
   top is what the published groups add up to (36 with section 5, 44 with sections 5 and 6), so a new
   section never lowers a score. The bar shows the way to the next point.
-- Bands: 0–9 first steps, 10–19 solid basics, 20–29 A1 within reach, 30–59 on the way to A2, each
-  with a short description.
+- Milestones (`Milestone`, `ScoreRules.sectionEnds`): one per section, at the score its last step
+  takes the learner to (7, 14, 21 and 29 in A1; 36 and 44 in the published A2), plus the sections
+  of a level still to come (51 and 59), with no section. Each has the section's title and
+  description, its units with their goals and whether they are done, the way to it from the one
+  before, and the day it was reached. The score page shows them as a rail: the ones reached open to
+  show their units' goals, the next one says what is left, the rest are locked.
 - The history is rebuilt from the first completion time of each step
   (`ProgressRepository.observeCompletions`), so it needs no storage of its own and includes
-  sections skipped with a placement test. The score page (`ScoreRoute`) draws it as a line, with
-  the points gained this week.
-- "What you can already do" lists the goals of every finished unit.
+  sections skipped with a placement test. The score page (`ScoreRoute`) draws it in a bottom sheet,
+  opened from the points gained this week, with the milestones as guides.
 
 ## Updates
 

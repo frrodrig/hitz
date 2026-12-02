@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val STOP_TIMEOUT_MILLIS = 5_000L
@@ -38,7 +37,7 @@ class ProfileViewModel @Inject constructor(
     observePlayer: ObservePlayerUseCase,
     observeScore: ObserveScoreUseCase,
     observeLearningPath: ObserveLearningPathUseCase,
-    private val settingsRepository: SettingsRepository,
+    settingsRepository: SettingsRepository,
 ) : ViewModel() {
     val state: StateFlow<ProfileUiState> = combine(
         observePlayer(),
@@ -55,8 +54,4 @@ class ProfileViewModel @Inject constructor(
             maxStars = challenges.size * ChallengeRules.MAX_STARS,
         ) as ProfileUiState
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ProfileUiState.Loading)
-
-    fun setDailyGoal(minutes: Int) {
-        viewModelScope.launch { settingsRepository.setDailyGoalMinutes(minutes) }
-    }
 }

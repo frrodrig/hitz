@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import eus.hitz.core.domain.gamification.DailyGoalRules
 import eus.hitz.core.domain.gamification.ObservePlayerUseCase
 import eus.hitz.core.domain.path.LearningPath
 import eus.hitz.core.domain.path.ObserveLearningPathUseCase
@@ -23,13 +24,14 @@ sealed interface PathUiState {
     data object Error : PathUiState
 
     /**
-     * [dailyGoal]: today's progress towards the daily goal (can go over 1). [seenUnitIntros]: units
+     * [goalMinutesDone]: today's active minutes, out of [goalMinutes]. [seenUnitIntros]: units
      * whose introduction was already shown before their first lesson. [score]: the learner's score,
      * out of [scoreMax]. [sectionId]: the section on show; null shows the current one.
      */
     data class Ready(
         val path: LearningPath,
-        val dailyGoal: Float = 0f,
+        val goalMinutesDone: Int = 0,
+        val goalMinutes: Int = DailyGoalRules.DEFAULT_GOAL_MINUTES,
         val seenUnitIntros: Set<String> = emptySet(),
         val score: Int = 0,
         val scoreMax: Int = ScoreRules.A1_TOP,
@@ -60,7 +62,8 @@ class PathViewModel @Inject constructor(
         val shown = selected?.takeIf { id -> path.sections.any { it.id == id && it.isUnlocked } }
         PathUiState.Ready(
             path = path,
-            dailyGoal = player.today.progress,
+            goalMinutesDone = player.today.minutesDone,
+            goalMinutes = player.today.goalMinutes,
             seenUnitIntros = preferences.seenUnitIntros,
             score = score.value,
             scoreMax = score.max,

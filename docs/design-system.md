@@ -152,7 +152,8 @@ Rules:
   spring (it would overshoot), and use effects springs for sizes that can shrink to zero.
 - **Every destination kind has its axis** (`HitzTransitions`, applied in `HitzApp`): top-level
   destinations fade through; detail screens move forward and back along the horizontal axis
-  (predictive back scrubs it); sessions (lessons, stories, placement) rise from the bottom over the
+  (predictive back scrubs the same transitions: `NavHost` gets them as its predictive-pop ones too,
+  so the back gesture and the back button look alike); sessions (lessons, stories, placement) rise from the bottom over the
   path and sink back. Full-screen slides use the standard scheme so no gap opens at the far edge.
   The navigation bar and rail make way for full-screen destinations.
 - **Motion explains a change of state**: something appears where it comes from, a result arrives
@@ -167,7 +168,7 @@ Rules:
 
 | Tactic | Where |
 |---|---|
-| **Containment and grouping** | Answer options, practice units, achievements and settings form groups (2 dp gaps, large outer and small inner corners); the daily goal and the score sit in tonal chips; the daily-goal choice is a connected button group (`ToggleButton` + `ButtonGroupDefaults.connected*ButtonShapes`), which replaces segmented buttons. Settings have their own screen, **Ajustes**, behind the gear in the profile's header, grouped by what they change: exercises, sound and reminders, appearance (system colours, Android 12+), language (Android's per-app language, Android 13+) and the app (update checks, version, typeface licence). The profile keeps who the learner is and how they are doing, and the daily-goal choice next to the goal. |
+| **Containment and grouping** | Answer options, practice units, achievements and settings form groups (2 dp gaps, large outer and small inner corners); the score and the daily goal sit in the same pill (`HitzStatChip`), whose icon is its details' header in small, and each opens its own details forward (never another tab); the daily-goal choice is a connected button group (`ToggleButton` + `ButtonGroupDefaults.connected*ButtonShapes`), which replaces segmented buttons. Settings have their own screen, **Ajustes**, behind the gear in the profile's header, grouped by what they change: exercises, sound and reminders, appearance (system colours, Android 12+), language (Android's per-app language, Android 13+) and the app (update checks, version, typeface licence). Each figure has one home: the score's details (**Tu puntuación**: header on `primaryContainer` with the badge and the milestones bar, the milestones rail, the history in a bottom sheet) and the daily goal's (**Tu objetivo diario**: header on `secondaryContainer` with the ring and the week, steadiness, minutes a day, the reminder). Both headers share one build. The profile only sums them up in two tiles, each its header in small and a way into it, and keeps the achievements. |
 | **Shape morphing** | Buttons morph on press (`ButtonDefaults.shapes()`); the active option morphs to fully rounded corners. |
 | **Shape variety** | `MaterialShapes` containers for the framed mascot (`Sunny`), the feedback badge (`Cookie9Sided` / `Cookie4Sided`) and the current path step (`Cookie9Sided`); every other step is a circle, so the current one stands out. |
 | **Motion of the current step** | The current path node is 96 dp and its shape turns slowly (16 s a turn), like the expressive loading indicator; the icon stays upright. |
@@ -209,7 +210,9 @@ so they stay consistent and any change is a reviewable diff; see the content gui
 | `HitzWordChip` / `HitzWordBank` | 48 dp `Button` key (lightest container, 1 dp outline, 14 dp corners) on a 3 dp base, in a `FlowRow` | Word bank; keys sink onto their base when pressed and spring in when they appear; used words leave a dashed slot. In lessons the answer is built on lines ruled under each row of tiles |
 | `HitzFeedbackPanel` | `Surface` + `ListItem` + `MaterialShapes` badge + `HitzButton` | Result panel: check, pencil (almost) or cross; announced as a live region |
 | `HitzLessonProgressBar` | `LinearWavyProgressIndicator` | Lesson progress: the only wavy indicator, because it is the only progress under way |
-| `HitzDailyGoalRing` / `HitzDailyGoalChip` | `CircularProgressIndicator` (with a check mark when met), in a tonal container | Today's share of the daily goal, spoken as a percentage |
+| `HitzDailyGoalRing` | `CircularProgressIndicator` in `secondary` (with a check mark when met) | Today's share of the daily goal; days of the week |
+| `HitzStatChip` / `HitzScoreChip` / `HitzDailyGoalChip` | `Surface` pill, 40 dp (48 dp to touch), `surfaceContainerHigh` | The score ("12 pts", with the badge) and today's goal ("7/10 min", with the ring) in the path's top bar; TalkBack says the figure and the action |
+| `HitzScoreBadge` | `MaterialShapes.Cookie9Sided` in `primary`, with the CEFR level when there is room | The score's badge: 72 dp in the score's header, 24 dp in the profile tile, 20 sp in the chip |
 | `HitzMascot` | Animated stack of a `CastMember`'s layers in a `MascotPose` (or its single `Image` with reduced motion), optionally framed on a `MaterialShapes.Sunny` container | The cast: prompts, lesson end, errors, empty states, avatar |
 | `PlaceholderScreen` | — | Temporary screen for unfinished features |
 

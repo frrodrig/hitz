@@ -27,6 +27,7 @@ import eus.hitz.core.designsystem.component.HitzDailyGoalChip
 import eus.hitz.core.designsystem.component.HitzFeedbackPanel
 import eus.hitz.core.designsystem.component.HitzLessonProgressBar
 import eus.hitz.core.designsystem.component.HitzMascot
+import eus.hitz.core.designsystem.component.HitzScoreChip
 import eus.hitz.core.designsystem.component.HitzWordBank
 import eus.hitz.core.designsystem.component.HitzWordChip
 import eus.hitz.core.designsystem.icon.HitzIcons
@@ -59,7 +60,13 @@ fun ComponentCatalog(modifier: Modifier = Modifier, scrollable: Boolean = true) 
                     Text("Euskara pausoz pauso", style = MaterialTheme.typography.bodyLarge)
                 }
             }
-            HitzDailyGoalChip(0.6f, Modifier.padding(horizontal = HitzSpacing.lg))
+            Row(
+                modifier = Modifier.padding(horizontal = HitzSpacing.lg),
+                horizontalArrangement = Arrangement.spacedBy(HitzSpacing.sm),
+            ) {
+                HitzScoreChip(score = 12, max = 44, onClick = {})
+                HitzDailyGoalChip(minutesDone = 6, goalMinutes = 10, onClick = {})
+            }
             HitzLessonProgressBar(0.6f, Modifier.padding(horizontal = HitzSpacing.lg))
             Column(
                 modifier = Modifier.padding(horizontal = HitzSpacing.lg),
