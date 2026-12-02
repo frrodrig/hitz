@@ -20,6 +20,7 @@ import eus.hitz.core.model.content.Section
  * sections it is planned to have ([PLANNED_SECTIONS]) and each section is a group of its own:
  * publishing a new level or a new section never lowers anybody's score.
  */
+@Suppress("TooManyFunctions")
 object ScoreRules {
     const val A1_TOP = 29
     const val A2_TOP = 59

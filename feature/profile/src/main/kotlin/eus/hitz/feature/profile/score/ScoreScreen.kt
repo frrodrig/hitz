@@ -277,6 +277,7 @@ private fun HistoryFacts(score: Score) {
 internal object ScorePreviewData {
     private const val TODAY = 20_761L
     private const val UNITS_DONE = 4
+    private const val SECOND_SECTION_FIRST_UNIT = 4
 
     private fun text(es: String, eu: String) = LocalizedText(es, eu)
 
@@ -317,7 +318,7 @@ internal object ScorePreviewData {
         ),
         units = listOf("La casa", "Buscando casa", "Comida favorita", "En la cocina", "En la tienda", "Un regalo")
             .mapIndexed { index, title ->
-                val id = "u0${index / 2 + 4}-${index % 2 + 1}"
+                val id = "u0${index / 2 + SECOND_SECTION_FIRST_UNIT}-${index % 2 + 1}"
                 MilestoneUnit(id, text(title, title), emptyList(), isDone = index < UNITS_DONE)
             },
     )
