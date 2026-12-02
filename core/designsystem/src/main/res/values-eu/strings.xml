@@ -9,7 +9,11 @@
     <string name="core_designsystem_cast_mikel">Mikel aizkolaria</string>
     <string name="core_designsystem_cast_maite">Maite amona</string>
     <string name="core_designsystem_cast_unai">Unai pelotaria</string>
-    <string name="core_designsystem_daily_goal">Eguneko helburua: %%%1$d</string>
-    <string name="core_designsystem_percent">%%%1$d</string>
     <string name="core_designsystem_stars">%2$d izarretatik %1$d</string>
+    <string name="core_designsystem_daily_goal">Gaur: %2$d minututik %1$d</string>
+    <string name="core_designsystem_daily_goal_short">%1$d/%2$d min</string>
+    <string name="core_designsystem_daily_goal_open">ikusi zure eguneko helburua</string>
+    <string name="core_designsystem_score">Puntuazioa: %2$dtik %1$d</string>
+    <string name="core_designsystem_score_short">%1$d puntu</string>
+    <string name="core_designsystem_score_open">ikusi zure puntuazioa</string>
 </resources>

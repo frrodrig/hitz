@@ -1,6 +1,3 @@
-// The band limits are the rules.
-@file:Suppress("MagicNumber")
-
 package eus.hitz.core.domain.score
 
 import eus.hitz.core.model.content.LocalizedText
@@ -21,26 +18,48 @@ data class Score(
     val gainedThisWeek: Int,
     /** The score at the end of each day it changed, oldest first, ending with today. */
     val history: List<ScorePoint>,
-    /** What the learner can do: the goals of every finished unit, in course order. */
-    val canDo: List<CanDo>,
+    /** Every section of the course as a stage of the score, in course order (see [Milestone]). */
+    val milestones: List<Milestone>,
 ) {
-    val band: ScoreBand get() = ScoreBand.of(value)
     val isTop: Boolean get() = value >= max
+
+    /** The first milestone not reached yet; none when every one is. */
+    val nextMilestone: Milestone? get() = milestones.firstOrNull { !it.isReached }
 }
 
 data class ScorePoint(val epochDay: Long, val value: Int)
 
-data class CanDo(val unitId: String, val unitTitle: LocalizedText, val goals: List<LocalizedText>)
-
-/** Thirds of the A1 scale and the A2 stretch, each with its own description. */
-enum class ScoreBand(val range: IntRange) {
-    FirstSteps(0..9),
-    Basics(10..19),
-    Confident(20..ScoreRules.A1_TOP),
-    TowardsA2(ScoreRules.A1_TOP + 1..ScoreRules.A2_TOP),
-    ;
-
-    companion object {
-        fun of(value: Int): ScoreBand = entries.first { value.coerceIn(0, ScoreRules.A2_TOP) in it.range }
-    }
+/**
+ * A section of the course as a stage of the score: finishing it takes the score to [points]. The
+ * levels published section by section also have milestones for the sections still to come, with
+ * no [section], so the scale shows where the level ends.
+ */
+data class Milestone(
+    val level: String,
+    /** The score the milestone is reached with. */
+    val points: Int,
+    /** The section it stands for; null for one that is planned but not published yet. */
+    val section: MilestoneSection?,
+    /** From 0 to 1: the way from the milestone before to this one; 1 once it is reached. */
+    val progress: Float,
+    /** The day the score reached it; null while it has not. */
+    val reachedOn: Long?,
+) {
+    val isReached: Boolean get() = progress >= 1f
 }
+
+data class MilestoneSection(
+    val id: String,
+    val title: LocalizedText,
+    /** What the learner can do once the section is finished. */
+    val description: LocalizedText,
+    val units: List<MilestoneUnit>,
+)
+
+/** A unit of a milestone's section, with the goals the learner can do once it [isDone]. */
+data class MilestoneUnit(
+    val id: String,
+    val title: LocalizedText,
+    val goals: List<LocalizedText>,
+    val isDone: Boolean,
+)

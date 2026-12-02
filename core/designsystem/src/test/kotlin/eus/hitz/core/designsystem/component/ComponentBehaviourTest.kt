@@ -88,8 +88,18 @@ class ComponentBehaviourTest {
     @Test
     fun dailyGoalChipHasSpokenDescription() {
         var clicked = false
-        composeRule.setContent { HitzTheme { HitzDailyGoalChip(0.6f, onClick = { clicked = true }) } }
-        composeRule.onNodeWithContentDescription("Objetivo diario: 60 %").assertHasClickAction().performClick()
+        composeRule.setContent {
+            HitzTheme { HitzDailyGoalChip(minutesDone = 6, goalMinutes = 10, onClick = { clicked = true }) }
+        }
+        composeRule.onNodeWithContentDescription("Hoy: 6 de 10 minutos").assertHasClickAction().performClick()
+        assertThat(clicked).isTrue()
+    }
+
+    @Test
+    fun scoreChipHasSpokenDescription() {
+        var clicked = false
+        composeRule.setContent { HitzTheme { HitzScoreChip(score = 12, max = 44, onClick = { clicked = true }) } }
+        composeRule.onNodeWithContentDescription("Puntuación: 12 de 44").assertHasClickAction().performClick()
         assertThat(clicked).isTrue()
     }
 
