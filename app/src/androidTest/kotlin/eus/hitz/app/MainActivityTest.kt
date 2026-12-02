@@ -54,7 +54,7 @@ class MainActivityTest {
         waitForText("Repasa lo que ya has visto, a tu ritmo")
         composeRule.onRoot().tryPerformAccessibilityChecks()
         composeRule.onNodeWithText("Perfil").performClick()
-        waitForText("Minutos al día")
+        waitForText("Logros")
         composeRule.onRoot().tryPerformAccessibilityChecks()
     }
 
