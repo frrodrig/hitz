@@ -8,15 +8,15 @@ minSdk = "26"
 
 # Build
 androidGradlePlugin = "9.5.3"
-kotlin = "2.4.21"
-ksp = "2.3.14"
+kotlin = "2.5.0"
+ksp = "2.3.15"
 detekt = "1.23.8"
 detektKotlin = "2.0.21"
 roborazzi = "1.79.0"
 
 # AndroidX
 androidxActivity = "1.9.3"
-androidxComposeBom = "2026.11.01"
+androidxComposeBom = "2026.12.00"
 # Material 3 Expressive APIs are only public from 1.5.0 (1.4.x in the BOM keeps them internal)
 androidxComposeMaterial3 = "1.5.0"
 androidxCore = "1.19.1"
